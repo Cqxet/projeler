@@ -10,9 +10,10 @@
 body{margin:0;min-height:100vh;color:#f1ece6;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(90vw 70vh at 85% -10%,#1f5a57 0,transparent 70%),radial-gradient(70vw 60vh at 0 0,#6d4636 0,transparent 70%),#14171c;background-attachment:fixed}
 .logo{font:800 22px/1 Consolas,monospace;letter-spacing:.28em}
 label{display:block;margin:0 0 6px;color:#c3bdb6;font-size:14px}
-input{width:100%;padding:13px 16px;border:1px solid #ffffff26;border-radius:14px;background:#0c0f1399;color:inherit;font:inherit}
+input,select{width:100%;padding:13px 16px;border:1px solid #ffffff26;border-radius:14px;background:#0c0f1399;color:inherit;font:inherit}
+select option{background:#14171c;color:#f1ece6}
 button{padding:13px 26px;border:0;border-radius:999px;background:#ee8a58;color:#1d110a;font:600 16px "Segoe UI",system-ui,sans-serif;cursor:pointer}
-button:hover{background:#f79c6d}button:disabled,input:disabled{opacity:.45;cursor:default}
+button:hover{background:#f79c6d}button:disabled,input:disabled,select:disabled{opacity:.45;cursor:default}
 button.ince{background:transparent;color:inherit;border:1px solid #ffffff33}button.ince:hover{background:#ffffff14}
 :focus-visible{outline:2px solid #58dcc4;outline-offset:2px}
 .mesaj{min-height:24px;margin:12px 0 0}.kotu{color:#ff9f8c}.iyi{color:#6fe0c5}
@@ -22,27 +23,98 @@ h1{margin:0;font-size:34px;line-height:1.2}h2{margin:0 0 4px;font-size:21px}
 section{margin-top:44px;padding-top:32px;border-top:1px solid #ffffff1f}
 .acik{margin:0 0 20px;color:#c3bdb6}#durum{margin:8px 0 0;font-size:17px}
 .satir{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+.satir3{display:grid;grid-template-columns:1.5fr 1.5fr 1fr;gap:14px;margin-bottom:16px}
+.aksiyon{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kutu{margin-top:16px;padding:16px 18px;border:1px solid #58dcc444;border-radius:16px;background:#0c0f1388}
+.kutu code{font:700 18px/1.4 Consolas,monospace;color:#6fe0c5;word-break:break-all}
+.rozet{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#58dcc422;color:#6fe0c5;margin-right:8px}
 fieldset{border:0;margin:0;padding:0}
-#liste{list-style:none;margin:18px 0 0;padding:0}
-#liste li{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #ffffff14}
-#liste .kim{flex:1;min-width:0;overflow-wrap:anywhere}#liste b{font-weight:600}
-#liste .alt{color:#c3bdb6;font-size:14px}
+#liste,#kvliste{list-style:none;margin:18px 0 0;padding:0}
+#liste li,#kvliste li{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #ffffff14}
+#liste .kim,#kvliste .kim{flex:1;min-width:0;overflow-wrap:anywhere}#liste b,#kvliste b{font-weight:600}
+#liste .alt,#kvliste .alt{color:#c3bdb6;font-size:14px}
 #liste .kotu{color:#ff9f8c}
 .nokta{width:9px;height:9px;flex:none;border-radius:50%;background:#ffffff33}.nokta.var{background:#58dcc4}
-#liste button{padding:7px 16px;font-size:14px}#daha{margin-top:18px}
+#liste button,#kvliste button{padding:7px 16px;font-size:14px}#daha{margin-top:18px}
 [hidden]{display:none!important}
-@media(max-width:520px){.satir{grid-template-columns:1fr}h1{font-size:28px}}
+@media(max-width:560px){.satir,.satir3{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
 <body>
 <main>
   <header><span class="logo">KURKINS</span><button class="ince" id="cik">Çıkış</button></header>
   <h1>Yönetim paneli</h1>
-  <p id="durum" role="status">Hesap sunucusuna bakılıyor…</p>
+  <p id="authdurum" class="iyi" role="status">Kapalı devre Auth API kontrol ediliyor…</p>
+
   <section>
-    <h2>Üyeler</h2>
+    <h2>Launcher Giriş Hesapları (Auth API)</h2>
+    <p class="acik" id="authacik">Oyuncular Kurkins Launcher'da <b>https://cqxet.site</b> adresinden giriş yapar. Kendi admin hesabın için kullanıcı adı <b id="adminad">cqxet</b> ve bu panelin şifresini doğrudan kullanabilirsin.</p>
+    <p class="acik">
+      <span class="rozet">POST /api/login</span>
+      <span class="rozet">POST /api/verify</span>
+      <span>Tek kullanımlık 5 dakikalık imzalı oturum anahtarı</span>
+    </p>
+
+    <form id="uret">
+      <div class="satir">
+        <div><label for="uad">Oyuncu kullanıcı adı (3-16 karakter)</label><input id="uad" maxlength="16" autocomplete="off" placeholder="ör. Arkadasim" required></div>
+        <div>
+          <label for="urutbe">Rütbe</label>
+          <select id="urutbe">
+            <option value="OYUNCU">OYUNCU</option>
+            <option value="VIP">VIP</option>
+            <option value="MVP">MVP</option>
+            <option value="MOD">MOD</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+      </div>
+      <div class="aksiyon">
+        <button type="submit">Oyuncu şifresi üret</button>
+        <button type="button" class="ince" id="tokentest">Token doğrulamayı test et</button>
+      </div>
+      <div id="uretkutu" class="kutu" hidden>
+        <div class="alt" id="uretozet"></div>
+        <div style="margin:8px 0 12px"><code id="uretsifre"></code></div>
+        <button type="button" class="ince" id="kopyala">Bilgileri kopyala</button>
+      </div>
+      <p class="mesaj" id="uretmesaj" role="status"></p>
+    </form>
+
+    <div id="kvbolum" hidden style="margin-top:28px;padding-top:24px;border-top:1px solid #ffffff14">
+      <h2>Kalıcı Hesaplar (KV Veritabanı)</h2>
+      <p class="acik">Vercel KV / Upstash Redis bağlı. Özel şifreyle oyuncu ekleyip silebilirsin.</p>
+      <form id="kvolustur">
+        <div class="satir3">
+          <div><label for="kvad">Kullanıcı adı</label><input id="kvad" maxlength="16" autocomplete="off" required></div>
+          <div><label for="kvsifre">Şifre</label><input id="kvsifre" type="password" maxlength="200" required></div>
+          <div>
+            <label for="kvrutbe">Rütbe</label>
+            <select id="kvrutbe">
+              <option value="OYUNCU">OYUNCU</option>
+              <option value="VIP">VIP</option>
+              <option value="MVP">MVP</option>
+              <option value="MOD">MOD</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Hesap ekle</button>
+        <p class="mesaj" id="kvmesaj" role="status"></p>
+      </form>
+      <ul id="kvliste"></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kurkins Köprü Durumu</h2>
+    <p id="durum" role="status">Hesap sunucusuna bakılıyor…</p>
+  </section>
+
+  <section>
+    <h2>Köprü Üyeleri</h2>
     <p class="acik" id="sayi">Hesap sunucusu bağlanınca burada görünür.</p>
-    <fieldset disabled>
+    <fieldset class="kopru-alan" disabled>
       <label for="ara">Kurkins veya Minecraft adıyla ara</label>
       <input id="ara" type="search" maxlength="16" autocomplete="off">
     </fieldset>
@@ -53,7 +125,7 @@ fieldset{border:0;margin:0;padding:0}
   <section>
     <h2>VIP ver</h2>
     <p class="acik">VIP hesaba işlenir, launcher'da ve oyunda görünür.</p>
-    <form id="ver"><fieldset disabled>
+    <form id="ver"><fieldset class="kopru-alan" disabled>
       <div class="satir">
         <div><label for="ad">Kurkins adı</label><input id="ad" maxlength="32" autocomplete="off" required></div>
         <div><label for="gun">Gün (0: süresiz)</label><input id="gun" type="number" min="0" step="1" value="30" required></div>
@@ -64,7 +136,7 @@ fieldset{border:0;margin:0;padding:0}
   <section>
     <h2>VIP geri al</h2>
     <p class="acik">VIP verilince çıkan sipariş numarasıyla geri alınır.</p>
-    <form id="al"><fieldset disabled>
+    <form id="al"><fieldset class="kopru-alan" disabled>
       <div class="satir"><div><label for="sip">Sipariş numarası</label><input id="sip" maxlength="100" autocomplete="off" required></div></div>
       <button class="ince">Geri al</button>
     </fieldset><p class="mesaj" role="status"></p></form>
@@ -72,26 +144,149 @@ fieldset{border:0;margin:0;padding:0}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-async function iste(veri) {
+
+async function apiJson(url, opts) {
   let r;
-  try { r = await fetch('/api/kopru', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) }); }
+  try { r = await fetch(url, opts); }
   catch { throw new Error('Siteye ulaşılamadı.'); }
   if (r.status === 401) { location.reload(); throw new Error('Oturum kapandı.'); }
   const v = await r.json();
-  if (!r.ok) throw new Error(v.hata);
+  if (!r.ok) throw new Error(v.hata || v.error || 'İşlem başarısız.');
   return v;
+}
+
+function ekle(ust, etiket, sinif, metin) {
+  const e = document.createElement(etiket);
+  e.className = sinif; e.textContent = metin;
+  return ust.appendChild(e);
+}
+
+// ---- Kapalı Devre Auth API Paneli ----
+let sonUretilen = '';
+async function authYukle() {
+  try {
+    const info = await apiJson('/api/hesaplar');
+    $('adminad').textContent = info.adminKullanici || 'cqxet';
+    $('authdurum').textContent = info.depolama === 'kv'
+      ? 'Kapalı devre Auth API aktif (Kalıcı KV Veritabanı bağlı).'
+      : 'Kapalı devre Auth API aktif (/api/login ve /api/verify çalışıyor).';
+    $('authdurum').className = 'iyi';
+    if (info.depolama === 'kv') {
+      $('kvbolum').hidden = false;
+      kvCiz(info.kullanicilar || []);
+    }
+  } catch (e) {
+    $('authdurum').textContent = e.message;
+    $('authdurum').className = 'kotu';
+  }
+}
+
+function kvCiz(list) {
+  const ul = $('kvliste');
+  ul.replaceChildren();
+  for (const u of list) {
+    const li = document.createElement('li');
+    const kim = ekle(li, 'div', 'kim', '');
+    ekle(kim, 'b', '', u.username);
+    ekle(kim, 'div', 'alt', 'Rütbe: ' + u.rank);
+    const sil = ekle(li, 'button', 'ince', 'Sil');
+    sil.onclick = async () => {
+      await apiJson('/api/hesaplar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ islem: 'sil', username: u.username }),
+      });
+      authYukle();
+    };
+    ul.appendChild(li);
+  }
+}
+
+$('uret').onsubmit = async e => {
+  e.preventDefault();
+  $('uretmesaj').textContent = '';
+  try {
+    const v = await apiJson('/api/hesaplar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ islem: 'sifre_uret', username: $('uad').value.trim(), rank: $('urutbe').value }),
+    });
+    $('uretozet').textContent = v.username + ' (' + v.rank + ') için Launcher giriş şifresi:';
+    $('uretsifre').textContent = v.password;
+    $('uretkutu').hidden = false;
+    sonUretilen = 'Auth API: https://cqxet.site\nKullanıcı adı: ' + v.username + '\nŞifre: ' + v.password;
+  } catch (err) {
+    $('uretmesaj').textContent = err.message;
+    $('uretmesaj').className = 'mesaj kotu';
+  }
+};
+
+$('kopyala').onclick = async () => {
+  if (!sonUretilen) return;
+  try {
+    await navigator.clipboard.writeText(sonUretilen);
+    $('uretmesaj').textContent = 'Giriş bilgileri kopyalandı.';
+    $('uretmesaj').className = 'mesaj iyi';
+  } catch {
+    $('uretmesaj').textContent = 'Kopyalanamadı, yukarıdan elle seçebilirsin.';
+    $('uretmesaj').className = 'mesaj kotu';
+  }
+};
+
+$('tokentest').onclick = async () => {
+  $('uretmesaj').textContent = 'Test ediliyor…';
+  $('uretmesaj').className = 'mesaj';
+  try {
+    const v = await apiJson('/api/hesaplar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ islem: 'test_token', username: $('uad').value.trim() || $('adminad').textContent, rank: $('urutbe').value }),
+    });
+    $('uretmesaj').textContent = 'Başarılı! Token üretildi ve /api/verify doğrulandı (' + v.verified.username + ' · ' + v.verified.rank + ').';
+    $('uretmesaj').className = 'mesaj iyi';
+  } catch (err) {
+    $('uretmesaj').textContent = err.message;
+    $('uretmesaj').className = 'mesaj kotu';
+  }
+};
+
+$('kvolustur').onsubmit = async e => {
+  e.preventDefault();
+  $('kvmesaj').textContent = '';
+  try {
+    const v = await apiJson('/api/hesaplar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        islem: 'olustur',
+        username: $('kvad').value.trim(),
+        password: $('kvsifre').value,
+        rank: $('kvrutbe').value,
+      }),
+    });
+    $('kvad').value = '';
+    $('kvsifre').value = '';
+    $('kvmesaj').textContent = v.kullanici.username + ' (' + v.kullanici.rank + ') kaydedildi.';
+    $('kvmesaj').className = 'mesaj iyi';
+    authYukle();
+  } catch (err) {
+    $('kvmesaj').textContent = err.message;
+    $('kvmesaj').className = 'mesaj kotu';
+  }
+};
+
+authYukle();
+
+// ---- Mevcut Kurkins Köprü Paneli ----
+async function iste(veri) {
+  return apiJson('/api/kopru', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) });
 }
 function durum(metin, bagli) {
   $('durum').textContent = metin;
   $('durum').className = bagli ? 'iyi' : 'kotu';
-  document.querySelectorAll('fieldset').forEach(f => f.disabled = !bagli);
+  document.querySelectorAll('fieldset.kopru-alan').forEach(f => f.disabled = !bagli);
 }
 const tarih = s => new Date(s * 1000).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-function ekle(ust, etiket, sinif, metin) {
-  const e = document.createElement(etiket);
-  e.className = sinif; e.textContent = metin; // Adlar metin olarak yazılır, HTML sayılmaz.
-  return ust.appendChild(e);
-}
 function satir(u) {
   const li = document.createElement('li');
   const nokta = ekle(li, 'span', 'nokta' + (u.cevrimici ? ' var' : ''), '');
@@ -113,7 +308,7 @@ let sira = 0, gosterilen = 0;
 async function uyeler(devam) {
   const benim = ++sira, ara = $('ara').value.trim();
   const v = await iste({ islem: 'uyeler', ara, atla: devam ? gosterilen : 0 });
-  if (benim !== sira || !v.bagli) return v; // Bu arada yeni arama yapıldıysa eski yanıt atılır.
+  if (benim !== sira || !v.bagli) return v;
   if (!devam) { $('liste').replaceChildren(); gosterilen = 0; }
   $('liste').append(...v.uyeler.map(satir));
   gosterilen += v.uyeler.length;
@@ -139,7 +334,6 @@ function form(id, is) {
     alan.disabled = false;
   };
 }
-// Yanıt kaybolursa aynı numarayla yeniden denenir, süre iki kez eklenmez.
 let bekleyen;
 form('ver', async () => {
   const ad = $('ad').value.trim(), gun = $('gun').value;
