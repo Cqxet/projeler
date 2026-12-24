@@ -29,14 +29,12 @@ async function kurkins(path, data) {
 
 const text = v => String(v || '').trim().slice(0, 100);
 const jobs = {
-  // Olmayan bir siparişi sormak hiçbir şeyi değiştirmez; 404 gelmesi bağlantının çalıştığını gösterir.
-  async durum() {
-    try { await kurkins('/site/iade', { siparis: 'panel-baglanti-denemesi' }); }
-    catch (e) { if (!(e instanceof Refused) || e.status !== 404) throw e; }
-    return { bagli: true };
+  async uyeler(b) {
+    const v = await kurkins('/panel/uyeler', { ara: text(b.ara), atla: Math.min(Math.max(Math.trunc(Number(b.atla)) || 0, 0), 1e9) });
+    return { bagli: true, ...v };
   },
-  rutbe: b => kurkins('/site/rutbe', { siparis: text(b.siparis), oyuncu: text(b.oyuncu), rutbe: 'vip', gun: Number(b.gun) }),
-  iade: b => kurkins('/site/iade', { siparis: text(b.siparis) }),
+  rutbe: b => kurkins('/panel/rutbe', { siparis: text(b.siparis), oyuncu: text(b.oyuncu), rutbe: 'vip', gun: Number(b.gun) }),
+  iade: b => kurkins('/panel/iade', { siparis: text(b.siparis) }),
 };
 
 module.exports = async (req, res) => {

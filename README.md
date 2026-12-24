@@ -6,7 +6,7 @@ Site şifre sorar, doğru şifreyle panel açılır. Vercel ayarları (depoya ya
 |---|---|
 | `ADMIN_PASSWORD` | Panel şifresi. Değişince açık oturumlar da kapanır. |
 | `KURKINS_KOPRU` | Hesap sunucusunun köprü adresi, `https://` ile |
-| `KURKINS_ANAHTAR` | `site.key` dosyasının içi |
+| `KURKINS_ANAHTAR` | `panel.key` dosyasının içi |
 
 Son ikisi boşken panel "hesap sunucusu bağlı değil" der ve işlemler kapalı kalır.
 
