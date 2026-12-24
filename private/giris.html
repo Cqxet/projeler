@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kurkins</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f1ece6;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(90vw 70vh at 85% -10%,#1f5a57 0,transparent 70%),radial-gradient(70vw 60vh at 0 0,#6d4636 0,transparent 70%),#14171c;background-attachment:fixed}
+.logo{font:800 22px/1 Consolas,monospace;letter-spacing:.28em}
+label{display:block;margin:0 0 6px;color:#c3bdb6;font-size:14px}
+input{width:100%;padding:13px 16px;border:1px solid #ffffff26;border-radius:14px;background:#0c0f1399;color:inherit;font:inherit}
+button{padding:13px 26px;border:0;border-radius:999px;background:#ee8a58;color:#1d110a;font:600 16px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+button:hover{background:#f79c6d}button:disabled,input:disabled{opacity:.45;cursor:default}
+button.ince{background:transparent;color:inherit;border:1px solid #ffffff33}button.ince:hover{background:#ffffff14}
+:focus-visible{outline:2px solid #58dcc4;outline-offset:2px}
+.mesaj{min-height:24px;margin:12px 0 0}.kotu{color:#ff9f8c}.iyi{color:#6fe0c5}
+body{display:grid;place-items:center;padding:24px}
+form{width:min(360px,100%)}h1{margin:0 0 36px}button{width:100%;margin-top:16px}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1 class="logo">KURKINS</h1>
+  <label for="s">Şifre</label>
+  <input id="s" type="password" autocomplete="current-password" maxlength="200" required autofocus>
+  <button id="b">Gir</button>
+  <p class="mesaj kotu" id="m" role="alert"></p>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  $('b').disabled = true; $('m').textContent = '';
+  try {
+    const r = await fetch('/api/oturum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: $('s').value }) });
+    if (r.ok) return location.reload();
+    $('m').textContent = (await r.json()).hata;
+    $('s').select();
+  } catch { $('m').textContent = 'Siteye ulaşılamadı, yeniden dene.'; }
+  $('b').disabled = false;
+};
+</script>
+</body>
+</html>

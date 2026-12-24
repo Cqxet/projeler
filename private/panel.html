@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kurkins paneli</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f1ece6;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(90vw 70vh at 85% -10%,#1f5a57 0,transparent 70%),radial-gradient(70vw 60vh at 0 0,#6d4636 0,transparent 70%),#14171c;background-attachment:fixed}
+.logo{font:800 22px/1 Consolas,monospace;letter-spacing:.28em}
+label{display:block;margin:0 0 6px;color:#c3bdb6;font-size:14px}
+input{width:100%;padding:13px 16px;border:1px solid #ffffff26;border-radius:14px;background:#0c0f1399;color:inherit;font:inherit}
+button{padding:13px 26px;border:0;border-radius:999px;background:#ee8a58;color:#1d110a;font:600 16px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+button:hover{background:#f79c6d}button:disabled,input:disabled{opacity:.45;cursor:default}
+button.ince{background:transparent;color:inherit;border:1px solid #ffffff33}button.ince:hover{background:#ffffff14}
+:focus-visible{outline:2px solid #58dcc4;outline-offset:2px}
+.mesaj{min-height:24px;margin:12px 0 0}.kotu{color:#ff9f8c}.iyi{color:#6fe0c5}
+main{width:min(760px,100%);margin:0 auto;padding:28px 24px 64px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:52px}
+h1{margin:0;font-size:34px;line-height:1.2}h2{margin:0 0 4px;font-size:21px}
+section{margin-top:44px;padding-top:32px;border-top:1px solid #ffffff1f}
+.acik{margin:0 0 20px;color:#c3bdb6}#durum{margin:8px 0 0;font-size:17px}
+.satir{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+fieldset{border:0;margin:0;padding:0}
+@media(max-width:520px){.satir{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="logo">KURKINS</span><button class="ince" id="cik">Çıkış</button></header>
+  <h1>Yönetim paneli</h1>
+  <p id="durum" role="status">Hesap sunucusuna bakılıyor…</p>
+  <section>
+    <h2>VIP ver</h2>
+    <p class="acik">VIP hesaba işlenir, launcher'da ve oyunda görünür.</p>
+    <form id="ver"><fieldset disabled>
+      <div class="satir">
+        <div><label for="ad">Kurkins adı</label><input id="ad" maxlength="32" autocomplete="off" required></div>
+        <div><label for="gun">Gün (0: süresiz)</label><input id="gun" type="number" min="0" step="1" value="30" required></div>
+      </div>
+      <button>VIP ver</button>
+    </fieldset><p class="mesaj" role="status"></p></form>
+  </section>
+  <section>
+    <h2>VIP geri al</h2>
+    <p class="acik">VIP verilince çıkan sipariş numarasıyla geri alınır.</p>
+    <form id="al"><fieldset disabled>
+      <div class="satir"><div><label for="sip">Sipariş numarası</label><input id="sip" maxlength="100" autocomplete="off" required></div></div>
+      <button class="ince">Geri al</button>
+    </fieldset><p class="mesaj" role="status"></p></form>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function iste(veri) {
+  let r;
+  try { r = await fetch('/api/kopru', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) }); }
+  catch { throw new Error('Siteye ulaşılamadı.'); }
+  if (r.status === 401) { location.reload(); throw new Error('Oturum kapandı.'); }
+  const v = await r.json();
+  if (!r.ok) throw new Error(v.hata);
+  return v;
+}
+function durum(metin, bagli) {
+  $('durum').textContent = metin;
+  $('durum').className = bagli ? 'iyi' : 'kotu';
+  document.querySelectorAll('fieldset').forEach(f => f.disabled = !bagli);
+}
+iste({ islem: 'durum' }).then(
+  v => v.bagli ? durum('Hesap sunucusu bağlı.', true) : durum('Hesap sunucusu henüz internette değil. Bağlanınca aşağıdaki işlemler açılır.', false),
+  e => durum(e.message, false));
+function form(id, is) {
+  $(id).onsubmit = async e => {
+    e.preventDefault();
+    const m = $(id).querySelector('.mesaj'), alan = $(id).querySelector('fieldset');
+    alan.disabled = true; m.textContent = '';
+    try { m.textContent = await is(); m.className = 'mesaj iyi'; }
+    catch (h) { m.textContent = h.message; m.className = 'mesaj kotu'; }
+    alan.disabled = false;
+  };
+}
+// Yanıt kaybolursa aynı numarayla yeniden denenir, süre iki kez eklenmez.
+let bekleyen;
+form('ver', async () => {
+  const ad = $('ad').value.trim(), gun = $('gun').value;
+  if (!bekleyen || bekleyen.ad !== ad || bekleyen.gun !== gun) bekleyen = { ad, gun, siparis: 'panel-' + crypto.randomUUID().slice(0, 13) };
+  const { siparis } = bekleyen;
+  await iste({ islem: 'rutbe', siparis, oyuncu: ad, gun });
+  bekleyen = undefined;
+  return ad + ' artık VIP. Sipariş: ' + siparis;
+});
+form('al', async () => {
+  const siparis = $('sip').value.trim();
+  await iste({ islem: 'iade', siparis });
+  return 'Geri alındı: ' + siparis;
+});
+$('cik').onclick = async () => { await fetch('/api/oturum', { method: 'DELETE' }); location.reload(); };
+</script>
+</body>
+</html>
