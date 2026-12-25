@@ -44,6 +44,9 @@ module.exports = async (req, res) => {
     const mcVersion = auth.env('MC_VERSION');
     if (serverAddress) response.serverAddress = serverAddress;
     if (mcVersion) response.mcVersion = mcVersion;
+    // /launcher altındaki şifreli güncellemeyi yalnızca giriş yapan açabilsin.
+    const launcherKey = auth.env('LAUNCHER_KEY');
+    if (/^[0-9a-f]{64}$/i.test(launcherKey)) response.launcherKey = launcherKey;
 
     return oturum.reply(res, 200, response);
   } catch (e) {

@@ -20,6 +20,7 @@ Site admin girişi için şifre sorar; doğru şifreyle yönetim paneli açılı
 | `VERIFY_API_KEY` | Hayır | Tanımlanırsa `/api/verify` isteğinde `X-Kurkins-Key` veya `Authorization: Bearer` ister. |
 | `MC_SERVER` | Hayır | Tanımlanırsa `/api/login` yanıtında Launcher'a varsayılan Minecraft sunucu adresini iletir. |
 | `MC_VERSION` | Hayır | Tanımlanırsa `/api/login` yanıtında Launcher'a Minecraft sürümünü iletir. |
+| `LAUNCHER_KEY` | Güncelleme için evet | `/launcher` altındaki şifreli launcher güncellemesini açan 64 haneli anahtar; yalnızca girişi doğrulanan oyuncuya gönderilir. |
 | `KURKINS_USERS` | Hayır | Hızlı sabit kullanıcı listesi: `ad1:sifre1:VIP,ad2:sifre2:OYUNCU` |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Hayır | Vercel KV / Upstash Redis bağlanırsa panelden kalıcı özel şifreli hesap ekleme ve global tek-kullanım token saklama açılır. |
 | `KURKINS_KOPRU` / `KURKINS_ANAHTAR` | Hayır | Opsiyonel Kurkins hesap sunucusu köprü ayarları. |
