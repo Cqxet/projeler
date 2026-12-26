@@ -1,0 +1,8 @@
+# X, YouTube ve TikTok adresleri. Bos kalanin dugmesi soluk durur, "Yakinda" yazar.
+x:
+youtube:
+tiktok:
+
+# Haber eklemek icin asagiya, en uste su bicimde yaz (bastaki # olmadan):
+# == 28.12.2026 | İndirim | Başlık
+# Haberin yazısı
